@@ -1,0 +1,120 @@
+pkg install android-tools -y && adb kill-server && rm -rf MeloSS.sh && cat << 'EOF' > MeloSS.sh
+#!/data/data/com.termux/files/usr/bin/bash
+
+V='\033[1;31m'; G='\033[1;32m'; C='\033[1;36m'; Y='\033[1;33m'; F='\033[0m'
+
+definir_jogo() {
+    echo -e "\n${C}[#] Selecione o Jogo: [1] Normal | [2] MAX${F}"
+    read -p " Opção: " esc
+    [ "$esc" == "2" ] && PKG="com.dts.freefiremax" || PKG="com.dts.freefireth"
+    DIR="/sdcard/Android/data/$PKG/files"
+}
+
+conclusao() {
+    status=$1; motivo=$2; explicacao=$3
+    echo -e "\n${Y}--------------------------------------------------"
+    echo -e "${C}[#] CONCLUSÃO DA ANÁLISE:${F}"
+    if [ "$status" == "wo" ]; then
+        echo -e "${V}>>> VEREDITO: APLIQUE O WO!${F}"
+        echo -e "${V}>>> MOTIVO: $motivo${F}"
+        echo -e "${Y}>>> O QUE É ISSO? ${F}$explicacao"
+    elif [ "$status" == "alerta" ]; then
+        echo -e "${Y}>>> VEREDITO: SUSPEITO / OTIMIZAÇÃO${F}"
+        echo -e "${F}Nota: $motivo"
+    else
+        echo -e "${G}>>> VEREDITO: LIMPO (Nenhum rastro encontrado)${F}"
+    fi
+    echo -e "--------------------------------------------------"
+    echo -e "${C}          MELO LIMPANDO O CENÁRIO${F}"
+    echo -e "--------------------------------------------------"
+}
+
+while true; do
+    clear
+    echo -e "${V}  __  __ ______ _      ____   _____ _____ \n |  \/  |  ____| |    / __ \ / ____/ ____|\n | \  / | |__  | |   | |  | | (___| (___  \n | |\/| |  __| | |   | |  | |\___ \___ \ \n | |  | | |____| |___| |__| |____) |___) |\n |_|  |_|______|______\____/|_____/_____/ ${F}"
+    echo -e "${C}       { Coded By: Melo SS | Hunter Edition }${F}"
+    echo "--------------------------------------------------"
+    echo -e "${G} [0] Conectar ADB (Passo a Passo Detalhado)${F}"
+    echo -e "${Y} [1] Replays Avançados (MTP/Cabo/PC)${F}"
+    echo -e "${Y} [2] Hacks no Jogo (Scripts/SO/Mod)${F}"
+    echo -e "${V} [3] SCANNER UNIVERSAL (Busca Nome em Tudo)${F}"
+    echo -e "${C} [4] Apps Suspeitos (Overlay)${F}"
+    echo -e "${V} [5] Antiburla Ultra (PC Cheat/Kernel)${F}"
+    echo -e "${V} [S] Sair do Script${F}"
+    echo "--------------------------------------------------"
+    read -p " [#] Escolha: " opc
+
+    case $opc in
+        0)  
+            adb kill-server && adb start-server
+            echo -e "${C}[#] PASSO 1: PAREAMENTO WIFI${F}"
+            read -p "Porta de 5 dígitos (Pareamento): " p1
+            read -p "Código de 6 dígitos: " c
+            adb pair 10.0.0.42:$p1 $c
+            echo -e "\n${G}[V] PAREADO!${F}"
+            echo -e "${Y}>>> Agora veja a PORTA DE CONEXÃO na tela principal do Wi-Fi.${F}"
+            read -p "Aperte ENTER para Conexão Final..." 
+            read -p "Porta de Conexão: " p2
+            adb connect 10.0.0.42:$p2
+            adb shell pm grant com.termux android.permission.DUMP 2>/dev/null
+            echo -e "${G}[V] CELULAR PRONTO!${F}"
+            read -p "Enter..." ;;
+            
+        1) definir_jogo; 
+            echo -e "${C}[+] Analisando integridade técnica dos Replays...${F}"
+            # Sua busca original por nomes suspeitos
+            R_MTP=$(adb shell "find $DIR/ImageCache/Replays/ -type f \( -name '*mtp*' -o -name '*copy*' -o -name '*(1)*' \) 2>/dev/null")
+            
+            # Nova lógica do Keller adaptada (Bypass por stat .000)
+            ARQUIVOS_REC=$(adb shell "ls $DIR/ImageCache/Replays/*.bin 2>/dev/null")
+            REPLAY_BYPASS=""
+            for arq in $ARQUIVOS_REC; do
+                if adb shell "stat $arq" | grep -q ".000000000"; then
+                    REPLAY_BYPASS="detectado"
+                    break
+                fi
+            done
+
+            if [ ! -z "$R_MTP" ]; then
+                conclusao "wo" "Replay via MTP/PC" "O arquivo foi movido manualmente para a pasta de replays."
+            elif [ ! -z "$REPLAY_BYPASS" ]; then
+                conclusao "wo" "Bypass de Replay (PC/Injeção)" "O arquivo de replay não possui assinatura de tempo original do Android (Stat .000)."
+            else
+                conclusao "limpo"
+            fi; read -p ".." ;;
+
+        2) definir_jogo; H=$(adb shell "find $DIR -name '*.lua' -o -name '*.so' 2>/dev/null | grep -iE 'hologram|wallhack|bypass|chams|xit|mod'")
+           [ ! -z "$H" ] && conclusao "wo" "Scripts Internos" "Modificações detectadas na pasta do jogo." || conclusao "limpo"; read -p ".." ;;
+
+        3) echo -e "${C}[+] Scanner Universal (Buscando Nome em Qualquer Pasta/Arquivo)...${F}"
+           TERMOS="ffh4x|holograma|bypass|auxilio|auxílio|headtrick|painel|xit|cheat|regedit|modmenu|mod menu"
+           RASTROS=$(adb shell "find /sdcard/ 2>/dev/null | grep -iE '$TERMOS' | grep -ivE 'WhatsApp|Telegram|Android/media|.Shared|.cache'")
+
+           if [ ! -z "$RASTROS" ]; then 
+               echo -e "${V}[!] ALERTA - NOME PROIBIDO ENCONTRADO:${F}"
+               echo "--------------------------------------------------"
+               echo "$RASTROS" | sed 's|.*/||' | sort -u
+               echo "--------------------------------------------------"
+               echo -e "${Y}[*] LOCALIZAÇÃO NO ARMAZENAMENTO:${F}"
+               echo "$RASTROS"
+               conclusao "wo" "Rastro Detectado" "O nome de um cheat conhecido foi localizado em uma pasta ou arquivo do celular."
+           else 
+               conclusao "limpo" 
+           fi; read -p "Pressione Enter..." ;;
+
+        4) S=$(adb shell "pm list packages -3" | cut -d':' -f2); f=0
+           for p in $S; do if adb shell "dumpsys package $p" | grep -q "SYSTEM_ALERT_WINDOW"; then f=1; fi; done
+           [ $f -eq 1 ] && conclusao "alerta" "Overlay Ativo" "Apps suspeitos com janela flutuante." || conclusao "limpo"; read -p ".." ;;
+
+        5) echo -e "${C}[+] Verificando Burlas de Kernel (PC/Bypass)...${F}"
+           M=$(adb shell "cat /proc/mounts | grep -iE 'ksu|apatch|magisk|overlay|mirror'")
+           if [ ! -z "$M" ]; then 
+                conclusao "wo" "Modificação de Kernel" "Dispositivo com KernelSU/APatch para esconder trapaças."
+           else 
+                conclusao "alerta" "Depuração Ativa" "Sistema aceitando comandos externos via USB/Wi-Fi."
+           fi; read -p ".." ;;
+        s|S) exit ;;
+    esac
+done
+EOF
+chmod +x MeloSS.sh; ./MeloSS.sh
